@@ -1,0 +1,19 @@
+{
+  "name": "mall-swarm-portal",
+  "system": "mall-swarm",
+  "role": "SERVICE",
+  "description": "前台商城（移动端）服务：首页、商品、购物车、订单、会员、支付等 C 端接口。",
+  "techStack": "Java 17 / Spring Boot 3.5.14 / Spring Cloud Alibaba / MyBatis / Sa-Token / Nacos",
+  "isEntry": false,
+  "allowAgentModify": true,
+  "buildCommand": "mvn -q -DskipTests package",
+  "testCommand": "mvn -q test",
+  "dependsOn": [
+    "mall-swarm-mbg"
+  ],
+  "modules": [
+    "mall-portal"
+  ],
+  "language": "Java",
+  "port": 8085
+}
