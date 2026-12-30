@@ -3,6 +3,7 @@ package com.macro.mall.portal.controller;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.portal.domain.ConfirmOrderResult;
+import com.macro.mall.portal.domain.InvoiceEligibilityResult;
 import com.macro.mall.portal.domain.OmsOrderDetail;
 import com.macro.mall.portal.domain.OrderParam;
 import com.macro.mall.portal.service.OmsPortalOrderService;
@@ -87,6 +88,14 @@ public class OmsPortalOrderController {
     public CommonResult<OmsOrderDetail> detail(@PathVariable Long orderId) {
         OmsOrderDetail orderDetail = portalOrderService.detail(orderId);
         return CommonResult.success(orderDetail);
+    }
+
+    @Operation(summary = "查询订单发票申请资格")
+    @RequestMapping(value = "/invoice/eligibility/{orderId}", method = RequestMethod.GET)
+    @ResponseBody
+    public CommonResult<InvoiceEligibilityResult> invoiceEligibility(@PathVariable Long orderId) {
+        InvoiceEligibilityResult result = portalOrderService.getInvoiceEligibility(orderId);
+        return CommonResult.success(result);
     }
 
     @Operation(summary = "用户取消订单")

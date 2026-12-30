@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.github.pagehelper.PageHelper;
 import com.macro.mall.common.api.CommonPage;
+import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.common.service.RedisService;
 import com.macro.mall.mapper.*;
@@ -65,6 +66,8 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     private OmsOrderItemMapper orderItemMapper;
     @Autowired
     private CancelOrderSender cancelOrderSender;
+    @Autowired
+    private InvoiceEligibilityFeignClient invoiceEligibilityFeignClient;
 
     @Override
     public ConfirmOrderResult generateConfirmOrder(List<Long> cartIds) {
@@ -417,6 +420,40 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         }else{
             Asserts.fail("只能删除已完成或已关闭的订单！");
         }
+    }
+
+    @Override
+    public InvoiceEligibilityResult getInvoiceEligibility(Long orderId) {
+        UmsMember member = memberService.getCurrentMember();
+        OmsOrder order = orderId == null ? null : orderMapper.selectByPrimaryKey(orderId);
+        //订单不存在与无权访问返回统一提示，不泄露订单是否存在，且不调用规则服务
+        if (order == null || order.getMemberId() == null || !order.getMemberId().equals(member.getId())) {
+            Asserts.fail("订单不存在或无权访问");
+        }
+        InvoiceEligibilityRuleRequest ruleRequest = new InvoiceEligibilityRuleRequest();
+        ruleRequest.setOrderStatus(order.getStatus());
+        ruleRequest.setPaymentTime(order.getPaymentTime() == null ? null
+                : new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(order.getPaymentTime()));
+        CommonResult<InvoiceEligibilityRuleResult> ruleResult;
+        try {
+            ruleResult = invoiceEligibilityFeignClient.checkEligibility(ruleRequest);
+        } catch (Exception e) {
+            //规则服务不可用、超时或响应异常时快速失败，不默认返回可申请
+            Asserts.fail("发票资格服务暂不可用");
+            return null;
+        }
+        if (ruleResult == null || ruleResult.getCode() != 200
+                || ruleResult.getData() == null || ruleResult.getData().getEligible() == null) {
+            Asserts.fail("发票资格服务暂不可用");
+        }
+        InvoiceEligibilityRuleResult ruleData = ruleResult.getData();
+        //结果完全以规则服务返回为准，portal 不做任何资格判定
+        InvoiceEligibilityResult result = new InvoiceEligibilityResult();
+        result.setEligible(ruleData.getEligible());
+        result.setReasonCode(ruleData.getReasonCode());
+        result.setReasonMessage(ruleData.getReasonMessage());
+        result.setDeadline(ruleData.getDeadline());
+        return result;
     }
 
     @Override
