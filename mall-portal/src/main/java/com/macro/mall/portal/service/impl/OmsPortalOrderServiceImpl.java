@@ -442,11 +442,17 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             Asserts.fail("发票资格服务暂不可用");
             return null;
         }
-        if (ruleResult == null || ruleResult.getCode() != 200
-                || ruleResult.getData() == null || ruleResult.getData().getEligible() == null) {
+        //响应不完整（code 非成功、data 为空或缺少关键字段）同样快速失败，避免空指针或误判
+        if (ruleResult == null || ruleResult.getCode() != 200 || ruleResult.getData() == null) {
             Asserts.fail("发票资格服务暂不可用");
+            return null;
         }
         InvoiceEligibilityRuleResult ruleData = ruleResult.getData();
+        if (ruleData.getEligible() == null || ruleData.getReasonCode() == null
+                || ruleData.getReasonMessage() == null) {
+            Asserts.fail("发票资格服务暂不可用");
+            return null;
+        }
         //结果完全以规则服务返回为准，portal 不做任何资格判定
         InvoiceEligibilityResult result = new InvoiceEligibilityResult();
         result.setEligible(ruleData.getEligible());
