@@ -5,6 +5,14 @@ spring:
     name: mall-portal
   profiles:
     active: dev
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            # 规则服务调用快速失败：连接/读取超时均不超过 3 秒，避免阻塞 portal 业务流程
+            connectTimeout: 3000
+            readTimeout: 3000
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
