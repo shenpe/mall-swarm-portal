@@ -1,26 +1,57 @@
 package com.macro.mall.portal.domain;
 
-import lombok.Data;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import java.io.Serializable;
 
 /**
- * 订单发票申请资格查询结果（返回给前台会员）
+ * 订单发票申请资格查询结果（IF-001 响应 data 结构）
  */
-@Data
-public class InvoiceEligibilityResult {
-    /**
-     * 是否可申请发票
-     */
+public class InvoiceEligibilityResult implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "是否可申请发票")
     private Boolean eligible;
-    /**
-     * 原因编码，如 ELIGIBLE/EXPIRED/UNPAID/UNSUPPORTED_STATUS
-     */
+
+    @Schema(description = "原因编码，如 ELIGIBLE/EXPIRED/UNPAID/UNSUPPORTED_STATUS")
     private String reasonCode;
-    /**
-     * 原因说明
-     */
+
+    @Schema(description = "原因说明")
     private String reasonMessage;
-    /**
-     * 申请截止时间，格式 yyyy-MM-dd HH:mm:ss，不适用时为 null
-     */
+
+    @Schema(description = "申请截止时间 yyyy-MM-dd HH:mm:ss，不适用时为 null")
     private String deadline;
+
+    public Boolean getEligible() {
+        return eligible;
+    }
+
+    public void setEligible(Boolean eligible) {
+        this.eligible = eligible;
+    }
+
+    public String getReasonCode() {
+        return reasonCode;
+    }
+
+    public void setReasonCode(String reasonCode) {
+        this.reasonCode = reasonCode;
+    }
+
+    public String getReasonMessage() {
+        return reasonMessage;
+    }
+
+    public void setReasonMessage(String reasonMessage) {
+        this.reasonMessage = reasonMessage;
+    }
+
+    public String getDeadline() {
+        return deadline;
+    }
+
+    public void setDeadline(String deadline) {
+        this.deadline = deadline;
+    }
 }
